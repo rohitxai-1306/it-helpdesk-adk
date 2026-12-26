@@ -1,0 +1,25 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Local databases (saved chats)
+*.db
+*.db-shm
+*.db-wal
+
+# Tool caches and editor settings
+.adk/
+.pytest_cache/
+.vscode/

@@ -1,0 +1,14 @@
+# Google ADK with database support
+google-adk[db]==2.17.1
+
+# Conversational interface
+streamlit==1.69.0
+
+# Environment configuration
+python-dotenv
+
+# Structured output
+pydantic
+
+# Asynchronous SQLite
+aiosqlite
