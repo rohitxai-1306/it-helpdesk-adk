@@ -8,6 +8,8 @@ from .prompts import (
     TOOL_RULES,
 )
 
+from .tools import lookup
+
 
 root_agent = Agent(
 
@@ -32,6 +34,9 @@ root_agent = Agent(
     # Model configuration.
     generate_content_config=MODEL_CONFIG,
 
-    # Save generated answer.
+    # Feature - Ticket lookup: the agent can call these Python functions.
+    tools=[lookup],
+
+    # Feature - Last answer: the reply is saved in session state.
     output_key="answer",
 )

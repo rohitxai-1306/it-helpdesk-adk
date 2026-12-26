@@ -36,10 +36,10 @@ def chat_number(chat_id):
 
 async def page(db):
 
-    # Select a simulated employee.
+    # Feature - Multiple users: pick which employee is using the app.
     user = st.sidebar.selectbox("Employee", ["Rohit", "Maya"])
 
-    # Select the response preference.
+    # Feature - Response style: choose short or detailed answers.
     style = st.sidebar.selectbox("Response style", ["Concise", "Detailed"])
 
     # Retrieve all conversations for this employee.
@@ -52,7 +52,7 @@ async def page(db):
         for session in sessions
     }
 
-    # Create the first conversation or a new chat.
+    # Feature - New chat: starts a separate conversation named chat-1, chat-2, and so on.
     if st.sidebar.button("New chat") or not labels:
 
         # The next number after the largest chat-N.
@@ -64,7 +64,7 @@ async def page(db):
 
         ui[user] = chat
 
-    # Display previous conversations, highest number first.
+    # Feature - Saved conversations: reopen an earlier chat by number, date and time.
     chat = st.sidebar.selectbox(
         "Saved conversations",
         sorted(labels, key=chat_number, reverse=True),
@@ -75,7 +75,7 @@ async def page(db):
     # Retrieve the current conversation.
     session = await get_chat(db, user, chat)
 
-    # Display stored state.
+    # Feature - Transparency: shows what the agent has stored for this chat.
     st.sidebar.subheader("Session state")
 
     st.sidebar.json(dict(session.state))
@@ -89,7 +89,7 @@ async def page(db):
             role = "user" if event.author == "user" else "assistant"
             st.chat_message(role).markdown(text)
 
-    # Display execution information.
+    # Feature - Debugging: shows tool calls, results and token usage.
     with st.sidebar.expander("Execution events"):
 
         for event in session.events:

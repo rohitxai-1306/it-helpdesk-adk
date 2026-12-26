@@ -49,38 +49,44 @@ adk web .
 
 ## Changes
 
-| Step | File | Action | What changed | Check |
-|---|---|---|---|---|
-| 6 | `.env` | Changed | Added comments, then grouped settings into Google Cloud, Model and Database sections | Values unchanged |
-| 7 | `helpdesk\agent.py` | Changed | Model name read from `GEMINI_MODEL` | Not run |
-| 8 | `helpdesk\settings.py` | Created | `APP_NAME`, `MODEL`, `DATABASE_URL`, `MODEL_CONFIG` | Agent imports |
-| 9 | `helpdesk\agent.py` | Changed | Uses `MODEL` and `MODEL_CONFIG` from settings | Agent imports |
-| 10 | `helpdesk\settings.py` | Changed | Put each setting on a single line | Agent imports |
-| 11 | `helpdesk\prompts.py` | Created | `SYSTEM_PROMPT`, `DYNAMIC_PROMPT`, `TOOL_RULES` | Agent imports |
-| 12 | `helpdesk\agent.py` | Changed | Uses the prompts; added `output_key="answer"` | Agent imports |
-| 13 | `helpdesk\messages.py` | Created | `create_message()` | Valid and blank input tested |
-| 14 | `helpdesk\runner.py` | Created | `Runner` with in-memory sessions | Loads |
-| 15 | `helpdesk\events.py` | Created | `get_text()`, `event_details()` | Tested on a sample event |
-| 16 | `main.py` | Changed | Sends one question through the runner | Gemini answered, no errors |
-| 17 | `helpdesk\database.py` | Created | `create_database()`, `create_chat()`, `get_chat()`, `list_chats()` using SQLite | Create, read and list tested on a temporary database |
-| 18 | `helpdesk\runner.py` | Changed | `create_runner(db)` replaces the in-memory runner | Used by `main.py` |
-| 19 | `main.py` | Changed | Creates the database and runner, so sessions are saved | Gemini answered on a temporary database |
-| 20 | `ui.py` | Created | Module 07 Streamlit app with in-memory sessions | Written outside this log |
-| 21 | `ui.py` | Changed | Saves chats in the database, lists saved chats, shows errors | Tested with a fake model and temporary database |
-| 22 | `main.py` | Changed | Creates the chat with employee details on the first run | Tested with a fake model, run twice |
-| 23 | `ui.py` | Changed | Chats are named `chat-1`, `chat-2`, and so on | Tested with a fake model |
-| 24 | `main.py` | Changed | Uses `chat-1` instead of `chat_001` | Tested with a fake model |
-| 25 | `desk.db` | Changed | Renamed two saved chats to `chat-1` and `chat-2`, after a backup | Saved messages still load |
-| 26 | `ui.py` | Changed | Saved chats show the date and time they were last used | Labels checked on a copy of the database |
-| 27 | `.gitignore` | Changed | Excludes `.env`, databases and tool caches from Git | `.env` and `desk.db` are no longer staged |
-| 28 | Git | Changed | First commit on `master` | Scanned for secrets |
-| 29 | GitHub | Changed | Created the public repository `rohitxai-1306/it-helpdesk-adk` and pushed `master` | `git push -u origin master` |
-| 30 | `docs\module\09` to `17`, `docs\final-structure-and-testing.md` | Created | Module documents for Part 2 (code not applied to the project) | Text split from the source material |
-| 31 | `helpdesk\conversation.py` | Created | `ask()` and `ask_many()`, saving the response style in state | Tested with a fake model and temporary database |
-| 32 | `helpdesk\conversation.py` | Changed | Put the `ask` and `ask_many` parameters on one line | File imports |
-| 33 | `main.py` | Changed | Asks five follow-up questions with `ask_many()` | Tested with a fake model |
-| 34 | `ui.py` | Changed | Rohit and Maya, response style, saved conversations, session state and events (Module 09) | Tested with a fake model on a copy of the database |
-| 35 | Git | Changed | Committed and pushed Module 09 and the Part 2 documents to `master` | Scanned for secrets |
+| Step | File | Action | What changed | Why | Check |
+|---|---|---|---|---|---|
+| 6 | `.env` | Changed | Added comments, then grouped settings into Google Cloud, Model and Database sections | So anyone can understand what each setting controls before the agent starts. | Values unchanged |
+| 7 | `helpdesk\agent.py` | Changed | Model name read from `GEMINI_MODEL` | The ADK `Agent` needs a model, and reading it from `.env` lets us switch models without editing code. | Not run |
+| 8 | `helpdesk\settings.py` | Created | `APP_NAME`, `MODEL`, `DATABASE_URL`, `MODEL_CONFIG` | Keeps all model and generation settings in one place, ready before the agent is built. | Agent imports |
+| 9 | `helpdesk\agent.py` | Changed | Uses `MODEL` and `MODEL_CONFIG` from settings | Passes `generate_content_config` to the agent so temperature and token limits apply to every model call. | Agent imports |
+| 10 | `helpdesk\settings.py` | Changed | Put each setting on a single line | Makes the settings shorter and easier to read. | Agent imports |
+| 11 | `helpdesk\prompts.py` | Created | `SYSTEM_PROMPT`, `DYNAMIC_PROMPT`, `TOOL_RULES` | Keeps the agent's instructions separate from its code, so behaviour can be changed safely. | Agent imports |
+| 12 | `helpdesk\agent.py` | Changed | Uses the prompts; added `output_key="answer"` | `static_instruction` holds fixed rules, `instruction` fills in session state, and `output_key` saves the answer. | Agent imports |
+| 13 | `helpdesk\messages.py` | Created | `create_message()` | ADK accepts input as `Content` with `Part` objects, so plain text must be converted first. | Valid and blank input tested |
+| 14 | `helpdesk\runner.py` | Created | `Runner` with in-memory sessions | The `Runner` executes the agent and connects it to the session for each request. | Loads |
+| 15 | `helpdesk\events.py` | Created | `get_text()`, `event_details()` | The runner returns `Event` objects, so we need to read the answer, tool calls and token usage from them. | Tested on a sample event |
+| 16 | `main.py` | Changed | Sends one question through the runner | Proves the whole flow works from Python: message, runner, model, events. | Gemini answered, no errors |
+| 17 | `helpdesk\database.py` | Created | `create_database()`, `create_chat()`, `get_chat()`, `list_chats()` using SQLite | `DatabaseSessionService` keeps conversations after a restart. | Create, read and list tested on a temporary database |
+| 18 | `helpdesk\runner.py` | Changed | `create_runner(db)` replaces the in-memory runner | The runner now receives the database session service instead of temporary memory. | Used by `main.py` |
+| 19 | `main.py` | Changed | Creates the database and runner, so sessions are saved | Connects the command line app to the saved sessions. | Gemini answered on a temporary database |
+| 20 | `ui.py` | Created | Module 07 Streamlit app with in-memory sessions | Gives employees a chat screen instead of the ADK developer tool. | Written outside this log |
+| 21 | `ui.py` | Changed | Saves chats in the database, lists saved chats, shows errors | Lets employees reopen earlier conversations and see errors clearly. | Tested with a fake model and temporary database |
+| 22 | `main.py` | Changed | Creates the chat with employee details on the first run | Session state needs the employee's name and department for the agent's dynamic instruction. | Tested with a fake model, run twice |
+| 23 | `ui.py` | Changed | Chats are named `chat-1`, `chat-2`, and so on | Short chat names are easier to recognise than random IDs. | Tested with a fake model |
+| 24 | `main.py` | Changed | Uses `chat-1` instead of `chat_001` | Keeps the chat ID style the same as in the UI. | Tested with a fake model |
+| 25 | `desk.db` | Changed | Renamed two saved chats to `chat-1` and `chat-2`, after a backup | Applies the new names to chats saved earlier. | Saved messages still load |
+| 26 | `ui.py` | Changed | Saved chats show the date and time they were last used | Date and time help find the right conversation. | Labels checked on a copy of the database |
+| 27 | `.gitignore` | Changed | Excludes `.env`, databases and tool caches from Git | Keeps private settings and saved chats out of GitHub. | `.env` and `desk.db` are no longer staged |
+| 28 | Git | Changed | First commit on `master` | Records a safe starting version of the code. | Scanned for secrets |
+| 29 | GitHub | Changed | Created the public repository `rohitxai-1306/it-helpdesk-adk` and pushed `master` | Backs up the project and makes it shareable. | `git push -u origin master` |
+| 30 | `docs\module\09` to `17`, `docs\final-structure-and-testing.md` | Created | Module documents for Part 2 (code not applied to the project) | Gives a written guide for the remaining ADK modules. | Text split from the source material |
+| 31 | `helpdesk\conversation.py` | Created | `ask()` and `ask_many()`, saving the response style in state | Puts the run loop in one place and uses `state_delta` to save the response style during a run. | Tested with a fake model and temporary database |
+| 32 | `helpdesk\conversation.py` | Changed | Put the `ask` and `ask_many` parameters on one line | Makes the function signatures easier to read. | File imports |
+| 33 | `main.py` | Changed | Asks five follow-up questions with `ask_many()` | Shows that the session remembers context across several turns. | Tested with a fake model |
+| 34 | `ui.py` | Changed | Rohit and Maya, response style, saved conversations, session state and events (Module 09) | `user_id` and `session_id` keep each employee's conversations separate. | Tested with a fake model on a copy of the database |
+| 35 | Git | Changed | Committed and pushed Module 09 and the Part 2 documents to `master` | Saves the Module 09 work to GitHub. | Scanned for secrets |
+| 36 | `scripts\ticket_data.py` | Created | Stores the five tickets in a `tickets` table in `desk.db`: `python -m scripts.ticket_data` | Gives the future `lookup` tool real ticket data to read, so the agent does not invent it. | Run twice, five rows |
+| 37 | `docs\build-log.md` | Changed | Added a reason to every change | Explains the purpose of each change for anyone learning the project. | All rows filled |
+| 38 | `helpdesk\tools.py` | Created | `lookup` tool that reads tickets from the database and checks the owner | An ADK function tool lets the agent fetch real ticket details through `ToolContext` instead of guessing. | Tested with sample users; not yet added to the agent |
+| 39 | `helpdesk\prompts.py` | Changed | `TOOL_RULES` now describes the `lookup` tool | Tells the agent when to call the tool and never to guess a ticket status. | Tested with real Gemini |
+| 40 | `helpdesk\agent.py` | Changed | Registered `tools=[lookup]` | ADK can only call tools that are registered on the `Agent`. | Gemini called `lookup` for T100; Rohit could not see T200 |
+| 41 | `helpdesk\tools.py`, `database.py`, `conversation.py`, `agent.py`, `ui.py` | Changed | Added one-line `Feature` comments | Shows learners which feature each part of the code provides. | Only comments changed |
 
 Run the current application:
 

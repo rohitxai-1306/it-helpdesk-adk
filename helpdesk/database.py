@@ -5,7 +5,7 @@ from .settings import APP_NAME, DATABASE_URL
 
 def create_database():
 
-    # Persistent ADK session storage.
+    # Feature - Saved history: conversations are still there after a restart.
     return DatabaseSessionService(db_url=DATABASE_URL)
 
 
@@ -39,6 +39,7 @@ async def get_chat(db, user, chat):
     )
 
 
+# Feature - User-level chats: each employee gets only their own conversations.
 async def list_chats(db, user):
 
     result = await db.list_sessions(

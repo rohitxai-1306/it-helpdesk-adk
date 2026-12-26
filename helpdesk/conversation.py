@@ -29,7 +29,7 @@ async def ask(runner, user, chat, question, style="Concise"):
         # New question.
         new_message=message,
 
-        # Update user-specific preferences.
+        # Feature - Personal preference: the "user:" prefix keeps the style across that employee's chats.
         state_delta={"user:style": style},
     ):
 

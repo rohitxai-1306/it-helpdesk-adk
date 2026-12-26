@@ -126,11 +126,29 @@ If no style is specified, use simple English.
 """
 
 
-# We will update this as tools become available.
+# Rules for the tools the agent can call.
 TOOL_RULES = """
 
-No ticketing tools are connected yet.
+# AVAILABLE TOOLS
 
-Provide general troubleshooting guidance only.
+lookup:
+Retrieve ticket details using a ticket ID.
+
+
+# TOOL INSTRUCTIONS
+
+Always use lookup when the employee
+requests ticket information.
+
+Never guess the ticket status.
+
+When the employee refers to the previous ticket,
+use the current ticket stored in session state.
+
+If no ticket ID is available,
+ask the employee to provide it.
+
+If a ticket is unavailable,
+explain that its details cannot be retrieved.
 
 """
