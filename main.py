@@ -1,57 +1,38 @@
 import asyncio
 
-from helpdesk.database import create_chat, create_database, get_chat
+from helpdesk.database import create_database
 
 from helpdesk.runner import create_runner
 
-from helpdesk.messages import create_message
-
-from helpdesk.events import get_text, event_details
-
-
-# Current employee identifier.
-USER_ID = "Rohit"
-
-# Current conversation identifier.
-CHAT_ID = "chat-1"
-
-
-async def ask_agent(runner, question):
-
-    # Convert employee input into ADK Content.
-    message = create_message(question)
-
-    async for event in runner.run_async(
-        user_id=USER_ID,
-        session_id=CHAT_ID,
-        new_message=message,
-    ):
-
-        # Inspect every execution event.
-        print(event_details(event))
-
-        # Display the completed response.
-        if event.is_final_response():
-            print("Assistant:", get_text(event))
+from helpdesk.conversation import ask_many
 
 
 async def main():
 
-    # Sessions are saved in the database.
-    db = create_database()
-    runner = create_runner(db)
+    # Open persistent SQLite storage.
+    async with create_database() as db:
 
-    try:
-        # Create the chat with the employee details on the first run.
-        if not await get_chat(db, USER_ID, CHAT_ID):
-            await create_chat(db, USER_ID, CHAT_ID)
+        # Create the execution engine.
+        runner = create_runner(db)
 
-        await ask_agent(runner, "What is a VPN?")
+        try:
+            questions = [
+                "My name is Rohit.",
+                "My laptop has 16 GB RAM.",
+                "What is my name?",
+                "How much RAM does my laptop have?",
+                "Suggest ways to improve its performance.",
+            ]
 
-    finally:
-        # Release runner and database resources.
-        await runner.close()
-        await db.close()
+            await ask_many(
+                runner=runner,
+                user="Rohit",
+                chat="conversation_001",
+                questions=questions,
+            )
+
+        finally:
+            await runner.close()
 
 
 if __name__ == "__main__":

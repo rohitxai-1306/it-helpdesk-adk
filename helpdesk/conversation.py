@@ -1,0 +1,72 @@
+from .messages import create_message
+
+from .events import get_text, event_details
+
+
+# =====================================================
+# EXECUTE A SINGLE QUESTION
+# =====================================================
+
+async def ask(runner, user, chat, question, style="Concise"):
+
+    # Convert the user's question into ADK Content.
+    message = create_message(question)
+
+    # Store the final answer.
+    answer = ""
+
+    # Store all execution events.
+    events = []
+
+    async for event in runner.run_async(
+
+        # Employee identifier.
+        user_id=user,
+
+        # Conversation identifier.
+        session_id=chat,
+
+        # New question.
+        new_message=message,
+
+        # Update user-specific preferences.
+        state_delta={"user:style": style},
+    ):
+
+        # Store event information for debugging.
+        events.append(event_details(event))
+
+        # Handle execution errors.
+        if event.error_code:
+            raise RuntimeError(event.error_message or event.error_code)
+
+        # Read the completed response.
+        if event.is_final_response():
+            text = get_text(event)
+
+            if text:
+                answer = text
+
+    return answer, events
+
+
+# =====================================================
+# EXECUTE MULTIPLE QUESTIONS
+# =====================================================
+
+async def ask_many(runner, user, chat, questions):
+
+    # Process questions sequentially.
+    # Each question uses the updated conversation.
+    for question in questions:
+
+        answer, events = await ask(
+            runner=runner,
+            user=user,
+            chat=chat,
+            question=question,
+        )
+
+        print("User:", question)
+        print("Assistant:", answer)
+        print("Events:", len(events))

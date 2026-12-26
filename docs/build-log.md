@@ -75,6 +75,12 @@ adk web .
 | 27 | `.gitignore` | Changed | Excludes `.env`, databases and tool caches from Git | `.env` and `desk.db` are no longer staged |
 | 28 | Git | Changed | First commit on `master` | Scanned for secrets |
 | 29 | GitHub | Changed | Created the public repository `rohitxai-1306/it-helpdesk-adk` and pushed `master` | `git push -u origin master` |
+| 30 | `docs\module\09` to `17`, `docs\final-structure-and-testing.md` | Created | Module documents for Part 2 (code not applied to the project) | Text split from the source material |
+| 31 | `helpdesk\conversation.py` | Created | `ask()` and `ask_many()`, saving the response style in state | Tested with a fake model and temporary database |
+| 32 | `helpdesk\conversation.py` | Changed | Put the `ask` and `ask_many` parameters on one line | File imports |
+| 33 | `main.py` | Changed | Asks five follow-up questions with `ask_many()` | Tested with a fake model |
+| 34 | `ui.py` | Changed | Rohit and Maya, response style, saved conversations, session state and events (Module 09) | Tested with a fake model on a copy of the database |
+| 35 | Git | Changed | Committed and pushed Module 09 and the Part 2 documents to `master` | Scanned for secrets |
 
 Run the current application:
 
