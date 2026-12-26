@@ -152,3 +152,18 @@ If a ticket is unavailable,
 explain that its details cannot be retrieved.
 
 """
+
+
+TOOL_RULES += """
+
+health:
+Check VPN service availability.
+
+coach:
+Consult a VPN troubleshooting specialist.
+
+Use one tool at a time for this training project.
+
+Explain errors without inventing successful results.
+
+"""

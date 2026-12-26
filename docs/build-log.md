@@ -87,6 +87,11 @@ adk web .
 | 39 | `helpdesk\prompts.py` | Changed | `TOOL_RULES` now describes the `lookup` tool | Tells the agent when to call the tool and never to guess a ticket status. | Tested with real Gemini |
 | 40 | `helpdesk\agent.py` | Changed | Registered `tools=[lookup]` | ADK can only call tools that are registered on the `Agent`. | Gemini called `lookup` for T100; Rohit could not see T200 |
 | 41 | `helpdesk\tools.py`, `database.py`, `conversation.py`, `agent.py`, `ui.py` | Changed | Added one-line `Feature` comments | Shows learners which feature each part of the code provides. | Only comments changed |
+| 42 | Git | Changed | Committed the Module 10 work to `master` (not pushed) | Saves a working version before adding advanced tools. | Scanned for secrets |
+| 43 | `helpdesk\tools.py` | Changed | Added the VPN `health` tool, `DeskTools` toolset, error handler, VPN specialist and search agent, under box comments | Module 11 shows async tools, toolsets, agent-as-tool and built-in search. | Tested with Gemini |
+| 44 | `helpdesk\agent.py` | Changed | `build_agent()` registers the new tools and error handler | One function can build the helpdesk agent or the search agent. | Gemini used `lookup`, `health` and `coach` |
+| 45 | `helpdesk\prompts.py` | Changed | Added rules for `health` and `coach` | Tells the agent what each new tool is for. | Tested with Gemini |
+| 46 | `helpdesk\agent.py` | Changed | Wrote the tool list directly in the `tools` parameter | Keeps the agent's tools where the agent is defined. | Agent loads with both tools |
 
 Run the current application:
 

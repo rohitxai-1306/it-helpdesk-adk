@@ -1,11 +1,21 @@
+import asyncio
+
 import sqlite3
 
 from contextlib import closing
 
-from google.adk.tools import ToolContext
+from google.adk.agents import Agent
 
-from .settings import DATABASE_URL
+from google.adk.tools import AgentTool, FunctionTool, ToolContext, google_search
 
+from google.adk.tools.base_toolset import BaseToolset
+
+from .settings import DATABASE_URL, MODEL
+
+
+# =====================================================
+# TICKET LOOKUP
+# =====================================================
 
 # sqlite+aiosqlite:///desk.db  ->  desk.db
 DATABASE_FILE = DATABASE_URL.split(":///", 1)[1]
@@ -56,3 +66,128 @@ def lookup(ticket_id: str, tool_context: ToolContext) -> dict:
         "priority": row[2],
         "status": status,
     }
+
+
+# =====================================================
+# ADVANCED TOOLS
+# =====================================================
+
+# =====================================================
+# ASYNCHRONOUS TOOL
+# =====================================================
+
+# Feature - VPN status: an async tool lets the app keep working while it waits.
+async def health() -> dict:
+
+    """Check simulated VPN service availability."""
+
+    # Simulate an external service request.
+    await asyncio.sleep(0.2)
+
+    return {
+        "service": "VPN",
+        "status": "available",
+    }
+
+
+# =====================================================
+# TOOLSET
+# =====================================================
+
+# Feature - Toolset: keeps related helpdesk tools together.
+class DeskTools(BaseToolset):
+
+    async def get_tools(self, readonly_context=None):
+
+        # readonly_context can support tool filtering.
+        return [
+
+            # Normal Python function.
+            FunctionTool(func=lookup),
+
+            # Asynchronous Python function.
+            FunctionTool(func=health),
+        ]
+
+
+# =====================================================
+# TOOL ERROR HANDLING
+# =====================================================
+
+# Feature - Safe failures: a service outage becomes a polite message, not a crash.
+def handle_tool_error(tool, args, tool_context, error):
+
+    # Handle expected external service failures.
+    if isinstance(error, (TimeoutError, ConnectionError)):
+        return {"error": "Service unavailable. Try again later."}
+
+    # Preserve unexpected programming errors.
+    return None
+
+
+# =====================================================
+# SPECIALISTS
+# =====================================================
+
+# =====================================================
+# AGENT AS A TOOL
+# =====================================================
+
+# Feature - VPN specialist: the main agent can ask an expert agent for help.
+def vpn_specialist():
+
+    coach = Agent(
+
+        # Specialist agent identifier.
+        name="coach",
+
+        # Selected language model.
+        model=MODEL,
+
+        # Helps the parent select this specialist.
+        description="VPN troubleshooting specialist.",
+
+        # Specialist responsibilities.
+        instruction="""
+
+        Provide two safe VPN troubleshooting checks.
+
+        Explain each check clearly.
+
+        Never request employee credentials.
+
+        """,
+    )
+
+    # Return the specialist as a callable tool.
+    return AgentTool(agent=coach)
+
+
+# =====================================================
+# BUILT-IN GOOGLE SEARCH
+# =====================================================
+
+# Feature - Web search: answers from public documentation with source links.
+def search_agent():
+
+    return Agent(
+
+        name="search",
+
+        model=MODEL,
+
+        description="Searches public documentation.",
+
+        instruction="""
+
+        Search authoritative public documentation.
+
+        Explain the answer in simple English.
+
+        Provide source links.
+
+        """,
+
+        # Built-in Gemini search tool.
+        tools=[google_search],
+    )
