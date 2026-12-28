@@ -8,6 +8,8 @@ from helpdesk.conversation import ask_many
 
 from helpdesk.memory import create_memory
 
+from helpdesk.artifacts import create_files
+
 
 async def main():
 
@@ -15,7 +17,7 @@ async def main():
     async with create_database() as db:
 
         # Create the execution engine.
-        runner = create_runner(db, memory=create_memory())
+        runner = create_runner(db, memory=create_memory(), files=create_files())
 
         try:
             questions = [

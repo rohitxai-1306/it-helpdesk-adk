@@ -6,6 +6,10 @@ from .settings import MODEL, MODEL_CONFIG
 
 from .caching import training_manual
 
+from .artifacts import save_note
+
+from .structured import structured_agent
+
 from .prompts import (
     SYSTEM_PROMPT,
     DYNAMIC_PROMPT,
@@ -25,6 +29,10 @@ def build_agent(mode="Desk", cache=False):
     # Independent Google Search agent.
     if mode == "Search":
         return search_agent()
+
+    # Independent structured output agent.
+    if mode == "JSON":
+        return structured_agent()
 
     # Add optional stable reference content.
     manual = training_manual() if cache else ""
@@ -52,11 +60,12 @@ def build_agent(mode="Desk", cache=False):
         # Generation settings.
         generate_content_config=MODEL_CONFIG,
 
-        # Feature - Multiple tools: ticket lookup, VPN status, a VPN specialist and memory search.
+        # Feature - Multiple tools: ticket lookup, VPN status, a VPN specialist, memory search and notes.
         tools=[
             DeskTools(),
             vpn_specialist(),
             load_memory,
+            save_note,
         ],
 
         # Handle external tool failures.

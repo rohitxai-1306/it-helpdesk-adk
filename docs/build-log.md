@@ -110,6 +110,12 @@ adk web .
 | 62 | `README.md` | Changed | Added compaction and caching | Keeps the README matching the app. | Text only |
 | 63 | `ui.py` | Changed | Shows each compaction summary as a collapsible block in the chat | Makes ADK event compaction visible without opening the event details. | Checked on a copy of chat-8 |
 | 64 | `README.md` | Changed | Added what each module does with two tests, replacing the short Try it table | Lets a learner test and understand every feature. | Messages and run limit checked; chat tests not rerun |
+| 65 | Git | Changed | Committed compaction, caching and README tests to `master` (not pushed) | Saves a working version before adding artifacts. | Changes staged and committed |
+| 66 | `helpdesk\artifacts.py` | Created | `create_files()`, `save_note()`, `load_note()` | ADK artifacts store generated files with versions, so a note can be downloaded. | Real Gemini saved a note |
+| 67 | `helpdesk\structured.py` | Created | `Ticket` model and `structured_agent()` | `output_schema` makes the agent reply with validated JSON. | Returned T100 and the issue |
+| 68 | `helpdesk\agent.py`, `prompts.py` | Changed | Added JSON mode, the `save_note` tool and its rules | The agent needs the tool and its instructions to create files. | Tested with real Gemini |
+| 69 | `ui.py`, `main.py` | Changed | Pass an artifact service; the UI has a JSON checkbox and a download button | `save_note` fails without an artifact service. | UI tested with real Gemini |
+| 70 | `README.md` | Changed | Added Module 15 features and tests | Keeps the README matching the app. | Text only |
 
 Run the current application:
 

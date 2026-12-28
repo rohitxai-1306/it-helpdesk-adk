@@ -16,6 +16,8 @@ from helpdesk.events import get_text, event_details
 
 from helpdesk.memory import create_memory, remember
 
+from helpdesk.artifacts import create_files, load_note
+
 
 st.set_page_config(
     page_title="IT Helpdesk",
@@ -42,6 +44,12 @@ def get_memory():
     return create_memory()
 
 
+# Feature - Shared files: one artifact service is kept while the app is running.
+@st.cache_resource
+def get_files():
+    return create_files()
+
+
 async def page(db):
 
     # Feature - Multiple users: pick which employee is using the app.
@@ -54,6 +62,9 @@ async def page(db):
     compact = st.sidebar.checkbox("Compaction")
 
     cache = st.sidebar.checkbox("Context caching")
+
+    # Feature - JSON mode: returns the ticket ID and issue as structured data.
+    mode = "JSON" if st.sidebar.checkbox("Extract ticket as JSON") else "Desk"
 
     # Retrieve all conversations for this employee.
     sessions = await list_chats(db, user)
@@ -115,6 +126,12 @@ async def page(db):
         for event in session.events:
             st.json(event_details(event))
 
+    # Feature - Download: offers the note saved in this chat.
+    note = await load_note(get_files(), user, chat)
+
+    if note:
+        st.download_button("Download note.txt", note, file_name="note.txt", mime="text/plain")
+
     # Accept a new question.
     question = st.chat_input("Ask your IT assistant...", submit_mode="disable")
 
@@ -124,7 +141,7 @@ async def page(db):
 
         memory = get_memory()
 
-        runner = create_runner(db, memory=memory, compact=compact, cache=cache)
+        runner = create_runner(db, mode=mode, memory=memory, files=get_files(), compact=compact, cache=cache)
 
         try:
             with st.spinner("Thinking..."):

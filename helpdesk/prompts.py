@@ -173,3 +173,15 @@ Use one tool at a time for this training project.
 Explain errors without inventing successful results.
 
 """
+
+
+TOOL_RULES += """
+
+save_note:
+Use save_note to generate downloadable
+troubleshooting notes.
+
+Only report successful file creation
+after receiving the tool result.
+
+"""
