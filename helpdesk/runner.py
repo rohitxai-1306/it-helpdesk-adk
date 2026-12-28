@@ -1,23 +1,27 @@
 from google.adk.runners import Runner
 
-from .agent import root_agent
-
-from .settings import APP_NAME
+from .app import create_app
 
 
-def create_runner(db):
+def create_runner(db, mode="Desk", memory=None, files=None, compact=False, cache=False, plugins=None):
+
+    # Create application configuration.
+    app = create_app(mode=mode, compact=compact, cache=cache, plugins=plugins)
 
     return Runner(
 
-        # Application namespace.
-        app_name=APP_NAME,
+        # Complete ADK application.
+        app=app,
 
-        # Existing helpdesk agent.
-        agent=root_agent,
-
-        # SQLite session storage.
+        # Persistent conversation storage.
         session_service=db,
 
-        # Create a missing session when needed.
+        # Optional cross-conversation memory.
+        memory_service=memory,
+
+        # Optional artifact storage.
+        artifact_service=files,
+
+        # Automatically create missing sessions.
         auto_create_session=True,
     )

@@ -92,6 +92,12 @@ adk web .
 | 44 | `helpdesk\agent.py` | Changed | `build_agent()` registers the new tools and error handler | One function can build the helpdesk agent or the search agent. | Gemini used `lookup`, `health` and `coach` |
 | 45 | `helpdesk\prompts.py` | Changed | Added rules for `health` and `coach` | Tells the agent what each new tool is for. | Tested with Gemini |
 | 46 | `helpdesk\agent.py` | Changed | Wrote the tool list directly in the `tools` parameter | Keeps the agent's tools where the agent is defined. | Agent loads with both tools |
+| 47 | Git | Changed | Committed the Module 11 work to `master` (not pushed) | Saves a working version before changing how the app runs. | Scanned for secrets |
+| 48 | `helpdesk\app.py` | Created | `create_app()` builds an ADK `App` | `App` holds application-wide settings such as the root agent and plugins. | Used by the runner |
+| 49 | `helpdesk\run_config.py` | Created | `execution()` returns a `RunConfig` | `RunConfig` limits each request to 10 model calls and controls streaming. | Limit and mode checked |
+| 50 | `helpdesk\runner.py` | Changed | The `Runner` now runs the `App` and accepts memory and file services | Prepares for the memory and artifact modules. | UI and `main.py` tested with a fake model |
+| 51 | `helpdesk\conversation.py` | Changed | Passes `run_config=execution(stream=False)` | Applies the execution limits to every question. | Tested with a fake model |
+| 52 | `helpdesk\memory.py` | Created | `create_memory()`, `remember()`, `search_memory()` | ADK's memory service lets an employee's past conversations be searched from a new chat. | Saved and searched a sample session |
 
 Run the current application:
 

@@ -2,6 +2,8 @@ from .messages import create_message
 
 from .events import get_text, event_details
 
+from .run_config import execution
+
 
 # =====================================================
 # EXECUTE A SINGLE QUESTION
@@ -31,6 +33,9 @@ async def ask(runner, user, chat, question, style="Concise"):
 
         # Feature - Personal preference: the "user:" prefix keeps the style across that employee's chats.
         state_delta={"user:style": style},
+
+        # Configure this individual execution.
+        run_config=execution(stream=False),
     ):
 
         # Store event information for debugging.
