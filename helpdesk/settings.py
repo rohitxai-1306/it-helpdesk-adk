@@ -28,7 +28,7 @@ MODEL_CONFIG = types.GenerateContentConfig(
     temperature=float(os.getenv("TEMPERATURE", "1.0")),
 
     # Limits generation token usage.
-    max_output_tokens=int(os.getenv("MAX_OUTPUT_TOKENS", "2048")),
+    max_output_tokens=int(os.getenv("MAX_OUTPUT_TOKENS", "8192")),
 
     # Request one generated candidate.
     candidate_count=1,

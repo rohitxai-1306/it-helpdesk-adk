@@ -76,7 +76,7 @@ GOOGLE_CLOUD_LOCATION=global
 
 GEMINI_MODEL=gemini-flash-latest
 TEMPERATURE=1.0
-MAX_OUTPUT_TOKENS=2048
+MAX_OUTPUT_TOKENS=8192
 
 DATABASE_URL=sqlite+aiosqlite:///desk.db
 ```

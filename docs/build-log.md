@@ -116,6 +116,7 @@ adk web .
 | 68 | `helpdesk\agent.py`, `prompts.py` | Changed | Added JSON mode, the `save_note` tool and its rules | The agent needs the tool and its instructions to create files. | Tested with real Gemini |
 | 69 | `ui.py`, `main.py` | Changed | Pass an artifact service; the UI has a JSON checkbox and a download button | `save_note` fails without an artifact service. | UI tested with real Gemini |
 | 70 | `README.md` | Changed | Added Module 15 features and tests | Keeps the README matching the app. | Text only |
+| 71 | `.env`, `helpdesk\settings.py`, `README.md` | Changed | Raised the output token limit from 2048 to 8192 | Gemini thinking tokens count towards the limit, so long reports stopped with `MAX_TOKENS`. | Saved a report three times with real Gemini |
 
 Run the current application:
 
