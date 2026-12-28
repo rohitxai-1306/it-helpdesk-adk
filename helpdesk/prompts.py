@@ -162,6 +162,12 @@ Check VPN service availability.
 coach:
 Consult a VPN troubleshooting specialist.
 
+load_memory:
+Search the employee's past conversations.
+Use it when they refer to something from an earlier chat.
+Search with one or two keywords.
+If nothing is found, say so. Never invent past conversations.
+
 Use one tool at a time for this training project.
 
 Explain errors without inventing successful results.

@@ -98,6 +98,10 @@ adk web .
 | 50 | `helpdesk\runner.py` | Changed | The `Runner` now runs the `App` and accepts memory and file services | Prepares for the memory and artifact modules. | UI and `main.py` tested with a fake model |
 | 51 | `helpdesk\conversation.py` | Changed | Passes `run_config=execution(stream=False)` | Applies the execution limits to every question. | Tested with a fake model |
 | 52 | `helpdesk\memory.py` | Created | `create_memory()`, `remember()`, `search_memory()` | ADK's memory service lets an employee's past conversations be searched from a new chat. | Saved and searched a sample session |
+| 53 | Git | Changed | Committed the Module 12 work and `memory.py` to `master` (not pushed) | Saves a working version before adding memory to the agent. | Scanned for secrets |
+| 54 | `helpdesk\agent.py`, `prompts.py` | Changed | Added ADK's `load_memory` tool and its rules | Lets the agent search the employee's past chats. | Tested with a fake model |
+| 55 | `ui.py`, `main.py` | Changed | Pass a memory service to the runner; the UI saves each answered chat to memory | `load_memory` fails without a memory service and finds nothing until chats are saved. | Tested with a fake model |
+| 56 | `README.md` | Changed | Project overview, setup, run steps, structure and limitations | Helps a new reader set up and run the assistant. | Checked against the project files |
 
 Run the current application:
 

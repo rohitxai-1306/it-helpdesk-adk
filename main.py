@@ -6,6 +6,8 @@ from helpdesk.runner import create_runner
 
 from helpdesk.conversation import ask_many
 
+from helpdesk.memory import create_memory
+
 
 async def main():
 
@@ -13,7 +15,7 @@ async def main():
     async with create_database() as db:
 
         # Create the execution engine.
-        runner = create_runner(db)
+        runner = create_runner(db, memory=create_memory())
 
         try:
             questions = [

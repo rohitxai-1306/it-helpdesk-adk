@@ -14,6 +14,8 @@ from helpdesk.conversation import ask
 
 from helpdesk.events import get_text, event_details
 
+from helpdesk.memory import create_memory, remember
+
 
 st.set_page_config(
     page_title="IT Helpdesk",
@@ -32,6 +34,12 @@ def chat_number(chat_id):
     # The N in chat-N, or 0 for any other ID.
     match = re.fullmatch(r"chat-(\d+)", chat_id)
     return int(match.group(1)) if match else 0
+
+
+# Feature - Shared memory: one memory service is kept while the app is running.
+@st.cache_resource
+def get_memory():
+    return create_memory()
 
 
 async def page(db):
@@ -102,7 +110,9 @@ async def page(db):
 
         st.chat_message("user").write(question)
 
-        runner = create_runner(db)
+        memory = get_memory()
+
+        runner = create_runner(db, memory=memory)
 
         try:
             with st.spinner("Thinking..."):
@@ -115,6 +125,9 @@ async def page(db):
                 )
 
             st.chat_message("assistant").markdown(answer)
+
+            # Feature - Remember: save this chat so other chats can search it.
+            await remember(memory, await get_chat(db, user, chat))
 
         except Exception as error:
             st.error(f"The assistant could not answer: {error}")

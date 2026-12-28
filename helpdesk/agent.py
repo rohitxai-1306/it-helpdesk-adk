@@ -1,5 +1,7 @@
 from google.adk.agents import Agent
 
+from google.adk.tools import load_memory
+
 from .settings import MODEL, MODEL_CONFIG
 
 from .prompts import (
@@ -45,10 +47,11 @@ def build_agent(mode="Desk", cache=False):
         # Generation settings.
         generate_content_config=MODEL_CONFIG,
 
-        # Feature - Multiple tools: ticket lookup, VPN status and a VPN specialist.
+        # Feature - Multiple tools: ticket lookup, VPN status, a VPN specialist and memory search.
         tools=[
             DeskTools(),
             vpn_specialist(),
+            load_memory,
         ],
 
         # Handle external tool failures.
