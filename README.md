@@ -14,14 +14,19 @@ Employees can ask IT questions, check their own support tickets, check VPN servi
 | Ticket lookup | Reads tickets from the database; employees see only their own |
 | VPN tools | Service status check and a troubleshooting specialist agent |
 | Memory search | The agent can search earlier chats with `load_memory` |
-| Context options | Optional conversation compaction and context caching, switched on in the sidebar |
+| Context options | Optional conversation compaction and context caching, switched on under **Advanced** in the sidebar |
 | Summary marker | Compaction summaries appear as a collapsible block in the chat |
 | Downloadable notes | The agent saves a troubleshooting note as `note.txt` |
 | JSON extraction | Returns a ticket ID and issue as structured data |
 | Human approval | A ticket is closed only after the employee clicks Approve |
 | Background review | A slow job stays pending until it is completed |
 | Callback and plugin | Counts agent runs and records event authors |
-| Visibility | Session state, tool calls and token usage shown in the sidebar |
+| Streaming | The answer appears while it is being written |
+| Agent modes | Desk (helpdesk), Search (Google Search) and JSON (ticket fields) |
+| Tool steps | Each answer shows the tools it used, such as ticket lookup |
+| Suggestions | An empty chat offers example questions to click |
+| Visibility | Session state, token usage and events shown in the **Inspector** panel |
+| Light and dark mode | Fluent-style theme; pick Light, Dark or the Windows setting in the app menu |
 
 ## How it works
 
@@ -110,6 +115,8 @@ python -m scripts.ticket_data
 | `python main.py` | Asks five sample follow-up questions in the terminal |
 | `adk web .` | Opens the ADK developer UI |
 
+**Light or dark mode:** in the app, open the **⋮** menu at the top right, then **Settings** > **Theme**, and pick **Light**, **Dark** or **Use system setting**. The colours are set in `.streamlit/config.toml`.
+
 ## Test each module
 
 Each module below says what it does and gives two tests. Module 00 is planning only, so it has nothing to run.
@@ -168,7 +175,7 @@ Before you start, finish [Setup](#setup). For chat tests, run `streamlit run ui.
 | Test | Do this | Expected |
 |---|---|---|
 | 1 | `python main.py` | Five questions with answers and an event count for each |
-| 2 | Ask `What is DNS?` in the chat and open **Execution events** | Entries with the author, invocation ID and token counts |
+| 2 | Ask `What is DNS?` in the chat and click **Inspector** | Execution events with the author, invocation ID and token counts |
 
 ### Module 07: Streamlit chat
 
@@ -194,8 +201,8 @@ Before you start, finish [Setup](#setup). For chat tests, run `streamlit run ui.
 
 | Test | Do this | Expected |
 |---|---|---|
-| 1 | Switch **Employee** to **Maya** | Rohit's chats are not listed |
-| 2 | Set **Response style** to **Detailed** and ask `What is DNS?` | A longer answer, and **Session state** shows `user:style` |
+| 1 | Set **Employee** to **Maya** | Rohit's chats are not listed under **Recent chats** |
+| 2 | Set **Response style** to **Detailed** and ask `What is DNS?` | A longer answer, and **Inspector** → **Session state** shows `user:style` |
 
 ### Module 10: Ticket lookup tool
 
@@ -208,11 +215,11 @@ Before you start, finish [Setup](#setup). For chat tests, run `streamlit run ui.
 
 ### Module 11: Advanced tools
 
-**What it does:** adds an async VPN status tool, a VPN specialist agent and error handling. A Google Search agent is also defined, but the chat screen does not offer it.
+**What it does:** adds an async VPN status tool, a VPN specialist agent and error handling. It also defines a Google Search agent, used by **Search** mode.
 
 | Test | Ask | Expected |
 |---|---|---|
-| 1 | `Is the VPN service up?` | Available, and **Execution events** shows a `health` call |
+| 1 | `Is the VPN service up?` | Available, and the answer shows the step **Checked the VPN service** |
 | 2 | `Ask the VPN specialist how to check error 809.` | Two safe checks, and a `coach` call |
 
 ### Module 12: App and run configuration
@@ -231,7 +238,7 @@ Before you start, finish [Setup](#setup). For chat tests, run `streamlit run ui.
 | Test | Do this | Expected |
 |---|---|---|
 | 1 | Send `My VPN fails with error 809.`, click **New chat**, ask `What VPN error did I mention earlier?` | It answers 809 |
-| 2 | Switch to **Maya**, click **New chat**, ask the same question | It does not know about Rohit's error |
+| 2 | Set **Employee** to **Maya**, click **New chat**, ask the same question | It does not know about Rohit's error |
 
 Memory is cleared when the app stops.
 
@@ -239,12 +246,12 @@ Memory is cleared when the app stops.
 
 **What it does:** compaction summarizes older messages so less history is sent. Caching reuses large repeated input, here a 600-line demo manual.
 
-Tick the box before the first message of a new chat.
+Turn the option on under **Advanced** in the sidebar before the first message of a new chat.
 
 | Test | Do this | Expected |
 |---|---|---|
-| 1 | Tick **Compaction** and ask `What is a VPN?`, `What is DNS?`, `What is Wi-Fi?` | A **Conversation summarized** block appears |
-| 2 | Tick **Context caching** and ask `Which training group is demo device 20?`, then the same for device 22 | Group 0, then group 2. `cached_tokens` in **Execution events** is often about 9,000 on the second answer |
+| 1 | Turn on **Context compaction** and ask `What is a VPN?`, `What is DNS?`, `What is Wi-Fi?` | A **Conversation summarized** block appears |
+| 2 | Turn on **Context caching** and ask `Which training group is demo device 20?`, then the same for device 22 | Group 0, then group 2. **Cached tokens** in the **Inspector** is often about 9,000 on the second answer |
 
 A later summary is skipped when the new messages are smaller than the last summary. Gemini may report no cached tokens, which is also valid.
 
@@ -255,9 +262,9 @@ A later summary is skipped when the new messages are smaller than the last summa
 | Test | Do this | Expected |
 |---|---|---|
 | 1 | Ask `Create a VPN troubleshooting report and save it as a downloadable note.` | A **Download note.txt** button appears |
-| 2 | Tick **Extract ticket as JSON** and send `Ticket T100. My VPN connection is failing.` | `{"ticket_id": "T100", "issue": "My VPN connection is failing."}` |
+| 2 | Choose **Agent mode: JSON** and send `Ticket T100. My VPN connection is failing.` | `{"ticket_id": "T100", "issue": "My VPN connection is failing."}` |
 
-Notes are kept in memory, so they are lost when the app stops. Untick the box to chat normally again.
+Notes are kept in memory, so they are lost when the app stops. Choose **Desk** to chat normally again.
 
 ### Module 16: Callbacks, plugins and human approval
 
@@ -266,9 +273,21 @@ Notes are kept in memory, so they are lost when the app stops. Untick the box to
 | Test | Do this | Expected |
 |---|---|---|
 | 1 | Ask `Close ticket T101.` and click **Approve** | Status is Closed. **Deny** leaves it unchanged |
-| 2 | Ask `Start a background review of ticket T100.` and click **Complete review** | Pending first, then completed |
+| 2 | Ask `Start a background review of ticket T100.` and click **Mark review complete** | Pending first, then completed |
 
-**Session state** shows `visits`, and **Plugin activity** lists the event authors. Approval also sets the status to Closed in the `tickets` table.
+In the **Inspector**, **Session state** shows `visits`, and **Plugin activity** lists the event authors. Approval also sets the status to Closed in the `tickets` table.
+
+### Module 17: Streaming and final application
+
+**What it does:** shows the answer while it is being written, and brings every feature into one screen with an **Agent mode** choice and an execution inspector.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | With **Streaming** on (under **Advanced**), ask `Explain how DNS works in detail.` | The answer appears piece by piece |
+| 2 | Choose **Search** and ask `What does VPN error 809 mean?` | An answer from Google Search |
+| 3 | Open **⋮** > **Settings** and choose **Dark**, then **Light** | The whole app, sidebar included, switches colours; text stays readable |
+
+The panel on the right shows session information, session state, plugin activity, token usage and events.
 
 ## Project structure
 
@@ -297,6 +316,8 @@ it-helpdesk-adk/
 │   └── tools.py          # Ticket lookup, VPN tools and specialists
 ├── scripts/
 │   └── ticket_data.py    # Loads the sample tickets
+├── .streamlit/
+│   └── config.toml       # Light and dark Fluent theme
 ├── docs/                 # Module guides, roadmap and build log
 ├── main.py               # Command line example
 ├── ui.py                 # Streamlit app
@@ -312,7 +333,7 @@ it-helpdesk-adk/
 
 ## Roadmap
 
-Modules 00 to 12 and 14 to 16 are built. Module 13 is partly built (memory). Module 17 (streaming and testing) is planned.
+Modules 00 to 17 are built. In Module 13, only memory is built.
 
 ## Documentation
 

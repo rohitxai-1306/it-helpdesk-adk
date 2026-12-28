@@ -125,6 +125,16 @@ adk web .
 | 77 | `ui.py` | Changed | Added Approve, Deny, Complete review and Plugin activity | A person needs buttons to answer pending actions. | Tested with real Gemini |
 | 78 | `README.md` | Changed | Added Module 16 features and tests | Keeps the README matching the app. | Text only |
 | 79 | `helpdesk\tools.py`, `approvals.py`, `README.md` | Changed | An approved closure now updates the `tickets` table | Closing was saved only in ADK user state, so the ticket record still showed it as open. | Approve and Deny checked on a temporary database |
+| 80 | Git | Changed | Committed Module 16 and pushed `master` to GitHub | Backs up the work before the final integration. | Scanned for secrets |
+| 81 | `helpdesk\conversation.py` | Changed | Added streaming | ADK SSE streaming sends the answer in parts, so it can be shown as it arrives. | Tested with real Gemini |
+| 82 | `ui.py` | Changed | Agent mode, streaming option, Remember chat and an execution inspector on the right | Module 17 brings every feature into one screen. | Desk, Search and JSON tested with real Gemini |
+| 83 | `README.md` | Changed | Added Module 17 and updated changed labels | Keeps the README matching the app. | Text only |
+| 84 | `ui.py` | Changed | New layout: welcome screen with suggestions, tool steps under each answer, approval cards, recent chats list, settings in the sidebar and an **Inspector** side panel | Makes the app easier to use while keeping every feature. | Suggestions, approval, inspector, new chat, JSON and user switch checked in a running app |
+| 85 | `helpdesk\conversation.py` | Changed | Added `on_event` to report each event | Lets the UI show tool steps while the agent works. | Checked in a running app |
+| 86 | `.streamlit\config.toml` | Created | Fluent theme: blue accent, Segoe UI font | Gives the app a clean Windows look without custom CSS. | Theme loads |
+| 87 | `README.md` | Changed | Updated control names in the tests | Keeps the README matching the new screen. | Text only |
+| 88 | `.streamlit\config.toml` | Changed | Split the theme into light and dark modes; fonts stay shared | Lets each person pick light, dark or the Windows setting. | Config parses with both modes |
+| 89 | `README.md` | Changed | Added light and dark mode to features, run steps, Module 17 test 3 and project structure | Tells users how to switch the theme. | Text only |
 
 Run the current application:
 
