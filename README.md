@@ -18,6 +18,9 @@ Employees can ask IT questions, check their own support tickets, check VPN servi
 | Summary marker | Compaction summaries appear as a collapsible block in the chat |
 | Downloadable notes | The agent saves a troubleshooting note as `note.txt` |
 | JSON extraction | Returns a ticket ID and issue as structured data |
+| Human approval | A ticket is closed only after the employee clicks Approve |
+| Background review | A slow job stays pending until it is completed |
+| Callback and plugin | Counts agent runs and records event authors |
 | Visibility | Session state, tool calls and token usage shown in the sidebar |
 
 ## How it works
@@ -36,6 +39,8 @@ Streamlit (ui.py)  or  command line (main.py)
         +-- coach        VPN troubleshooting specialist
         +-- load_memory  search past conversations
         +-- save_note    save a downloadable note
+        +-- close_ticket close a ticket after approval
+        +-- review       background ticket review
 ```
 
 ## Requirements
@@ -254,6 +259,17 @@ A later summary is skipped when the new messages are smaller than the last summa
 
 Notes are kept in memory, so they are lost when the app stops. Untick the box to chat normally again.
 
+### Module 16: Callbacks, plugins and human approval
+
+**What it does:** a callback counts agent runs, a plugin records who produced each event, and risky or slow actions wait for a person.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | Ask `Close ticket T101.` and click **Approve** | Status is Closed. **Deny** leaves it unchanged |
+| 2 | Ask `Start a background review of ticket T100.` and click **Complete review** | Pending first, then completed |
+
+**Session state** shows `visits`, and **Plugin activity** lists the event authors. Approval also sets the status to Closed in the `tickets` table.
+
 ## Project structure
 
 ```text
@@ -261,14 +277,18 @@ it-helpdesk-adk/
 ├── helpdesk/
 │   ├── agent.py          # Builds the agent and registers its tools
 │   ├── app.py            # ADK App
+│   ├── approvals.py      # Ticket closure and background review
 │   ├── artifacts.py      # Downloadable notes
 │   ├── caching.py        # Context cache settings and demo manual
+│   ├── callbacks.py      # Agent run counter
 │   ├── compaction.py     # Conversation summary settings
 │   ├── conversation.py   # Sends questions and collects answers
 │   ├── database.py       # Saved sessions
 │   ├── events.py         # Reads answers, tool calls and token usage
+│   ├── human_loop.py     # Finds pending approvals and reviews
 │   ├── memory.py         # Memory service
 │   ├── messages.py       # Turns text into ADK messages
+│   ├── plugins.py        # Audit plugin
 │   ├── prompts.py        # Agent instructions
 │   ├── run_config.py     # Limits for each request
 │   ├── runner.py         # ADK Runner
@@ -292,7 +312,7 @@ it-helpdesk-adk/
 
 ## Roadmap
 
-Modules 00 to 12, 14 and 15 are built. Module 13 is partly built (memory). Modules 16 and 17 (plugins and approvals, streaming and testing) are planned.
+Modules 00 to 12 and 14 to 16 are built. Module 13 is partly built (memory). Module 17 (streaming and testing) is planned.
 
 ## Documentation
 

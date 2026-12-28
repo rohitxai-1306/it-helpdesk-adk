@@ -185,3 +185,19 @@ Only report successful file creation
 after receiving the tool result.
 
 """
+
+
+TOOL_RULES += """
+
+Use close_ticket only when the employee
+explicitly requests ticket closure.
+
+Never approve a request yourself.
+
+Wait for human confirmation.
+
+Use review to start a background investigation.
+
+Never report a pending investigation as completed.
+
+"""

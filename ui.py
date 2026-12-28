@@ -18,6 +18,10 @@ from helpdesk.memory import create_memory, remember
 
 from helpdesk.artifacts import create_files, load_note
 
+from helpdesk.plugins import AuditPlugin
+
+from helpdesk.human_loop import pending_request
+
 
 st.set_page_config(
     page_title="IT Helpdesk",
@@ -104,6 +108,10 @@ async def page(db):
 
     st.sidebar.json(dict(session.state))
 
+    # Feature - Plugin activity: authors of the events in the last answer.
+    with st.sidebar.expander("Plugin activity"):
+        st.write(ui.get("audit", []))
+
     # Display historical messages.
     for event in session.events:
 
@@ -132,16 +140,49 @@ async def page(db):
     if note:
         st.download_button("Download note.txt", note, file_name="note.txt", mime="text/plain")
 
-    # Accept a new question.
-    question = st.chat_input("Ask your IT assistant...", submit_mode="disable")
+    # Feature - Human in the loop: an approval or review must be answered first.
+    call = pending_request(session.events)
 
-    if question and question.strip():
+    question = None
 
-        st.chat_message("user").write(question)
+    if call and call.name == "review":
+
+        st.warning("A background review is pending.")
+        st.json(call.args)
+
+        if st.button("Complete review", key=call.id):
+            question = {"status": "completed", "finding": "VPN service is available"}
+
+    elif call:
+
+        st.warning("This action needs your approval.")
+        st.json(call.args["originalFunctionCall"]["args"])
+
+        if st.button("Approve", key=f"yes-{call.id}"):
+            question = {"confirmed": True}
+
+        if st.button("Deny", key=f"no-{call.id}"):
+            question = {"confirmed": False}
+
+    else:
+
+        # Accept a new question.
+        text = st.chat_input("Ask your IT assistant...", submit_mode="disable")
+
+        if text and text.strip():
+            question = text
+            st.chat_message("user").write(text)
+
+    if question:
+
+        # A pending action belongs to the helpdesk agent, not the JSON agent.
+        mode = "Desk" if call else mode
 
         memory = get_memory()
 
-        runner = create_runner(db, mode=mode, memory=memory, files=get_files(), compact=compact, cache=cache)
+        audit = AuditPlugin()
+
+        runner = create_runner(db, mode=mode, memory=memory, files=get_files(), compact=compact, cache=cache, plugins=[audit])
 
         try:
             with st.spinner("Thinking..."):
@@ -151,7 +192,10 @@ async def page(db):
                     chat=chat,
                     question=question,
                     style=style,
+                    call=call,
                 )
+
+            ui.audit = audit.authors
 
             st.chat_message("assistant").markdown(answer)
 

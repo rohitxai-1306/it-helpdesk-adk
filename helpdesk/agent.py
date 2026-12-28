@@ -10,6 +10,10 @@ from .artifacts import save_note
 
 from .structured import structured_agent
 
+from .callbacks import count_visits
+
+from .approvals import approval_tools
+
 from .prompts import (
     SYSTEM_PROMPT,
     DYNAMIC_PROMPT,
@@ -60,13 +64,19 @@ def build_agent(mode="Desk", cache=False):
         # Generation settings.
         generate_content_config=MODEL_CONFIG,
 
-        # Feature - Multiple tools: ticket lookup, VPN status, a VPN specialist, memory search and notes.
+        # Feature - Multiple tools: ticket lookup, VPN status, a VPN specialist, memory search, notes and approvals.
         tools=[
             DeskTools(),
             vpn_specialist(),
             load_memory,
             save_note,
+
+            # Approval and long-running operations.
+            *approval_tools(),
         ],
+
+        # Feature - Callback: runs each time before the agent starts.
+        before_agent_callback=count_visits,
 
         # Handle external tool failures.
         on_tool_error_callback=handle_tool_error,

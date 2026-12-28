@@ -1,4 +1,4 @@
-from .messages import create_message
+from .messages import create_message, create_tool_response
 
 from .events import get_text, event_details
 
@@ -9,10 +9,10 @@ from .run_config import execution
 # EXECUTE A SINGLE QUESTION
 # =====================================================
 
-async def ask(runner, user, chat, question, style="Concise"):
+async def ask(runner, user, chat, question, style="Concise", call=None):
 
-    # Convert the user's question into ADK Content.
-    message = create_message(question)
+    # A normal question, or the reply to a pending approval or review.
+    message = create_message(question) if call is None else create_tool_response(call, question)
 
     # Store the final answer.
     answer = ""

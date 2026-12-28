@@ -19,3 +19,11 @@ def create_message(question: str):
         # Supports one or more content parts.
         parts=[part],
     )
+
+
+def create_tool_response(call, result):
+
+    # Match the original pending operation.
+    response = types.FunctionResponse(id=call.id, name=call.name, response=result)
+
+    return types.Content(role="user", parts=[types.Part(function_response=response)])

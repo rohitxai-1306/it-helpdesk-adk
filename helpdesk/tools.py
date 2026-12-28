@@ -33,6 +33,16 @@ def find_ticket(ticket_id):
         ).fetchone()
 
 
+# Feature - Ticket update: writes the new status to the tickets table.
+def set_ticket_status(ticket_id, employee, status):
+
+    with closing(sqlite3.connect(DATABASE_FILE)) as db:
+
+        # "with db" saves the change, or undoes it if something fails.
+        with db:
+            db.execute("UPDATE tickets SET status = ? WHERE ticket_id = ? AND employee = ?", (status, ticket_id, employee))
+
+
 def lookup(ticket_id: str, tool_context: ToolContext) -> dict:
 
     """

@@ -117,6 +117,14 @@ adk web .
 | 69 | `ui.py`, `main.py` | Changed | Pass an artifact service; the UI has a JSON checkbox and a download button | `save_note` fails without an artifact service. | UI tested with real Gemini |
 | 70 | `README.md` | Changed | Added Module 15 features and tests | Keeps the README matching the app. | Text only |
 | 71 | `.env`, `helpdesk\settings.py`, `README.md` | Changed | Raised the output token limit from 2048 to 8192 | Gemini thinking tokens count towards the limit, so long reports stopped with `MAX_TOKENS`. | Saved a report three times with real Gemini |
+| 72 | `helpdesk\callbacks.py` | Created | `count_visits()` | An ADK agent callback runs code before the agent starts. | `visits` went up in session state |
+| 73 | `helpdesk\plugins.py` | Created | `AuditPlugin` | An ADK plugin watches events across the whole app. | UI ran without errors |
+| 74 | `helpdesk\approvals.py`, `human_loop.py` | Created | `close_ticket`, `review` and `pending_request()` | Tool confirmation and long-running tools wait for a person or a job. | Approve, Deny and Complete tested with real Gemini |
+| 75 | `helpdesk\messages.py`, `conversation.py` | Changed | Added the reply to a pending tool call | ADK resumes the operation from a matching `FunctionResponse`. | Tested with real Gemini |
+| 76 | `helpdesk\agent.py`, `prompts.py` | Changed | Registered the callback, the two tools and their rules | The agent can only use what is registered on it. | Tested with real Gemini |
+| 77 | `ui.py` | Changed | Added Approve, Deny, Complete review and Plugin activity | A person needs buttons to answer pending actions. | Tested with real Gemini |
+| 78 | `README.md` | Changed | Added Module 16 features and tests | Keeps the README matching the app. | Text only |
+| 79 | `helpdesk\tools.py`, `approvals.py`, `README.md` | Changed | An approved closure now updates the `tickets` table | Closing was saved only in ADK user state, so the ticket record still showed it as open. | Approve and Deny checked on a temporary database |
 
 Run the current application:
 
