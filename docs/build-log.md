@@ -102,6 +102,14 @@ adk web .
 | 54 | `helpdesk\agent.py`, `prompts.py` | Changed | Added ADK's `load_memory` tool and its rules | Lets the agent search the employee's past chats. | Tested with a fake model |
 | 55 | `ui.py`, `main.py` | Changed | Pass a memory service to the runner; the UI saves each answered chat to memory | `load_memory` fails without a memory service and finds nothing until chats are saved. | Tested with a fake model |
 | 56 | `README.md` | Changed | Project overview, setup, run steps, structure and limitations | Helps a new reader set up and run the assistant. | Checked against the project files |
+| 57 | Git | Changed | Committed the memory tool and README to `master` (not pushed) | Saves a working version before adding context optimization. | Changes staged and committed |
+| 58 | `helpdesk\compaction.py` | Created | `create_compaction()` | ADK event compaction summarizes older turns so long chats send less history. | Two summaries after six real Gemini questions |
+| 59 | `helpdesk\caching.py` | Created | `create_cache()` and `training_manual()` | ADK context caching reuses large repeated input; the manual gives it something large to cache. | Gemini reported cached tokens |
+| 60 | `helpdesk\agent.py`, `app.py` | Changed | Adds the manual to `static_instruction` when caching is on; the `App` takes compaction and cache settings | Both features are configured on the ADK `App` and can be switched on or off. | Tested with real Gemini |
+| 61 | `ui.py` | Changed | Added Compaction and Context caching checkboxes | Lets you compare the app with each feature on and off. | Checked that the UI loads |
+| 62 | `README.md` | Changed | Added compaction and caching | Keeps the README matching the app. | Text only |
+| 63 | `ui.py` | Changed | Shows each compaction summary as a collapsible block in the chat | Makes ADK event compaction visible without opening the event details. | Checked on a copy of chat-8 |
+| 64 | `README.md` | Changed | Added what each module does with two tests, replacing the short Try it table | Lets a learner test and understand every feature. | Messages and run limit checked; chat tests not rerun |
 
 Run the current application:
 

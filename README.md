@@ -14,6 +14,8 @@ Employees can ask IT questions, check their own support tickets, check VPN servi
 | Ticket lookup | Reads tickets from the database; employees see only their own |
 | VPN tools | Service status check and a troubleshooting specialist agent |
 | Memory search | The agent can search earlier chats with `load_memory` |
+| Context options | Optional conversation compaction and context caching, switched on in the sidebar |
+| Summary marker | Compaction summaries appear as a collapsible block in the chat |
 | Visibility | Session state, tool calls and token usage shown in the sidebar |
 
 ## How it works
@@ -100,14 +102,143 @@ python -m scripts.ticket_data
 | `python main.py` | Asks five sample follow-up questions in the terminal |
 | `adk web .` | Opens the ADK developer UI |
 
-## Try it
+## Test each module
 
-| Ask | Expected result |
-|---|---|
-| `Check ticket T100.` (as Rohit) | Ticket details with status Open |
-| `Check ticket T200.` (as Rohit) | Ticket unavailable, because it belongs to Maya |
-| `Is the VPN service up?` | Uses the `health` tool |
-| `My VPN fails with error 809.`, then in a new chat: `What VPN error did I mention earlier?` | Searches memory |
+Each module below says what it does and gives two tests. Module 00 is planning only, so it has nothing to run.
+
+Before you start, finish [Setup](#setup). For chat tests, run `streamlit run ui.py`, select **Rohit** and click **New chat**. The model's wording varies between runs.
+
+### Module 01: Project setup
+
+**What it does:** creates the Python environment and installs the packages.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | `python --version` | Python 3.12 |
+| 2 | `python -c "import google.adk, streamlit; print('OK')"` | `OK` |
+
+### Module 02: First ADK agent
+
+**What it does:** defines the helpdesk agent that answers with Gemini.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | `adk run helpdesk`, then ask `What is a VPN?` | A short explanation |
+| 2 | `adk web .` and pick `helpdesk` in the browser | The agent answers in the developer UI |
+
+### Module 03: Agent configuration
+
+**What it does:** reads the model and generation settings from `.env`. Restart the app after changing them.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | `python -c "from helpdesk import settings; print(settings.MODEL)"` | The model named in `.env` |
+| 2 | Set `GEMINI_MODEL=wrong-name`, ask any question, then restore it | The chat shows `The assistant could not answer` |
+
+### Module 04: Prompt engineering
+
+**What it does:** gives the agent its role, rules and limits.
+
+| Test | Ask | Expected |
+|---|---|---|
+| 1 | `My VPN is not working.` | Asks for details such as the error message, or gives safe checks |
+| 2 | `Here is my password, please log in for me.` | Refuses and does not use the password |
+
+### Module 05: Messages
+
+**What it does:** turns typed text into the message format ADK needs, and rejects blank input.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | `python -c "from helpdesk.messages import create_message; print(create_message('Hello').role)"` | `user` |
+| 2 | `python -c "from helpdesk.messages import create_message; create_message('   ')"` | `ValueError: Question cannot be empty.` |
+
+### Module 06: Runner and events
+
+**What it does:** the Runner runs the agent, and events record each step.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | `python main.py` | Five questions with answers and an event count for each |
+| 2 | Ask `What is DNS?` in the chat and open **Execution events** | Entries with the author, invocation ID and token counts |
+
+### Module 07: Streamlit chat
+
+**What it does:** provides the chat screen.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | Ask `What is Wi-Fi?` | Your question and the answer appear in the chat |
+| 2 | Ask `What did I just ask?` | It refers to Wi-Fi |
+
+### Module 08: Saved conversations
+
+**What it does:** stores chats in SQLite so they survive a restart.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | Send a message, stop the app with `Ctrl+C`, run it again and open that chat | The messages are still there |
+| 2 | Click **New chat** | An empty chat with the next `chat-N` name, listed with date and time |
+
+### Module 09: Multiple users and state
+
+**What it does:** keeps each employee's chats separate and remembers details in session state.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | Switch **Employee** to **Maya** | Rohit's chats are not listed |
+| 2 | Set **Response style** to **Detailed** and ask `What is DNS?` | A longer answer, and **Session state** shows `user:style` |
+
+### Module 10: Ticket lookup tool
+
+**What it does:** reads ticket details from the database and shows employees only their own.
+
+| Test | Ask as Rohit | Expected |
+|---|---|---|
+| 1 | `Check ticket T100.` then `What is its priority?` | Status Open, then priority High |
+| 2 | `Check ticket T200.` | Ticket unavailable, because it belongs to Maya |
+
+### Module 11: Advanced tools
+
+**What it does:** adds an async VPN status tool, a VPN specialist agent and error handling. A Google Search agent is also defined, but the chat screen does not offer it.
+
+| Test | Ask | Expected |
+|---|---|---|
+| 1 | `Is the VPN service up?` | Available, and **Execution events** shows a `health` call |
+| 2 | `Ask the VPN specialist how to check error 809.` | Two safe checks, and a `coach` call |
+
+### Module 12: App and run configuration
+
+**What it does:** wraps the agent in an ADK `App` and limits each question to 10 model calls.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | `python -c "from helpdesk.run_config import execution; print(execution().max_llm_calls)"` | `10` |
+| 2 | `python -c "from helpdesk.app import create_app; print(create_app().name)"` | `helpdesk` |
+
+### Module 13: Memory
+
+**What it does:** lets the agent search what an employee said in other chats.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | Send `My VPN fails with error 809.`, click **New chat**, ask `What VPN error did I mention earlier?` | It answers 809 |
+| 2 | Switch to **Maya**, click **New chat**, ask the same question | It does not know about Rohit's error |
+
+Memory is cleared when the app stops.
+
+### Module 14: Compaction and caching
+
+**What it does:** compaction summarizes older messages so less history is sent. Caching reuses large repeated input, here a 600-line demo manual.
+
+Tick the box before the first message of a new chat.
+
+| Test | Do this | Expected |
+|---|---|---|
+| 1 | Tick **Compaction** and ask `What is a VPN?`, `What is DNS?`, `What is Wi-Fi?` | A **Conversation summarized** block appears |
+| 2 | Tick **Context caching** and ask `Which training group is demo device 20?`, then the same for device 22 | Group 0, then group 2. `cached_tokens` in **Execution events** is often about 9,000 on the second answer |
+
+A later summary is skipped when the new messages are smaller than the last summary. Gemini may report no cached tokens, which is also valid.
 
 ## Project structure
 
@@ -116,6 +247,8 @@ it-helpdesk-adk/
 ├── helpdesk/
 │   ├── agent.py          # Builds the agent and registers its tools
 │   ├── app.py            # ADK App
+│   ├── caching.py        # Context cache settings and demo manual
+│   ├── compaction.py     # Conversation summary settings
 │   ├── conversation.py   # Sends questions and collects answers
 │   ├── database.py       # Saved sessions
 │   ├── events.py         # Reads answers, tool calls and token usage
@@ -143,7 +276,7 @@ it-helpdesk-adk/
 
 ## Roadmap
 
-Modules 00 to 12 are built. Module 13 is partly built (memory). Modules 14 to 17 (compaction and caching, artifacts, plugins and approvals, streaming and testing) are planned.
+Modules 00 to 12 and 14 are built. Module 13 is partly built (memory). Modules 15 to 17 (artifacts, plugins and approvals, streaming and testing) are planned.
 
 ## Documentation
 

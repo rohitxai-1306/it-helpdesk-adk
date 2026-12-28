@@ -50,6 +50,11 @@ async def page(db):
     # Feature - Response style: choose short or detailed answers.
     style = st.sidebar.selectbox("Response style", ["Concise", "Detailed"])
 
+    # Feature - Context options: switch compaction and caching on to compare them.
+    compact = st.sidebar.checkbox("Compaction")
+
+    cache = st.sidebar.checkbox("Context caching")
+
     # Retrieve all conversations for this employee.
     sessions = await list_chats(db, user)
 
@@ -91,6 +96,13 @@ async def page(db):
     # Display historical messages.
     for event in session.events:
 
+        # Feature - Summary marker: shows where older messages were summarized.
+        compaction = event.actions.compaction
+
+        if compaction:
+            with st.expander("Conversation summarized", icon=":material/compress:"):
+                st.markdown("".join(part.text or "" for part in compaction.compacted_content.parts))
+
         text = get_text(event)
 
         if text and not event.partial:
@@ -112,7 +124,7 @@ async def page(db):
 
         memory = get_memory()
 
-        runner = create_runner(db, memory=memory)
+        runner = create_runner(db, memory=memory, compact=compact, cache=cache)
 
         try:
             with st.spinner("Thinking..."):

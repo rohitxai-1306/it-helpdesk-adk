@@ -4,6 +4,8 @@ from google.adk.tools import load_memory
 
 from .settings import MODEL, MODEL_CONFIG
 
+from .caching import training_manual
+
 from .prompts import (
     SYSTEM_PROMPT,
     DYNAMIC_PROMPT,
@@ -24,6 +26,9 @@ def build_agent(mode="Desk", cache=False):
     if mode == "Search":
         return search_agent()
 
+    # Add optional stable reference content.
+    manual = training_manual() if cache else ""
+
     return Agent(
 
         # Agent identity.
@@ -36,7 +41,7 @@ def build_agent(mode="Desk", cache=False):
         description="Enterprise IT helpdesk assistant.",
 
         # Stable prompt and tool instructions.
-        static_instruction=SYSTEM_PROMPT + TOOL_RULES,
+        static_instruction=SYSTEM_PROMPT + TOOL_RULES + "\n" + manual,
 
         # Session-specific instructions.
         instruction=DYNAMIC_PROMPT,
